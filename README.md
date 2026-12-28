@@ -82,6 +82,19 @@ print(report.passed)
 print(report.to_dict())
 ```
 
+## First-week views estimate
+
+```bash
+shorts-qc --predict-views --followers 1200 --avg-views 850 --hook-score 7 video.mp4
+# ~  first-week views estimate: 306-4,080 (median ~1,020; based on your recent
+#    average of 850 views/video; heuristic range, not a guarantee)
+```
+
+A rough range from your own account history (recent average views, followers,
+hook strength 0-10, video length, posting consistency). Platforms do not
+publish their ranking formulas: treat it as an order of magnitude for planning,
+never as a promise.
+
 ## Roadmap
 
 - Loudness (LUFS) and silence detection

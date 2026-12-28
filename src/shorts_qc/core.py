@@ -135,3 +135,60 @@ def check(
         checks.append(Check("file_size", size_mb <= max_size_mb, f"{size_mb:.2f} MB (max {max_size_mb} MB)"))
 
     return Report(info=info, checks=checks)
+
+
+@dataclass
+class ViewsForecast:
+    low: int
+    median: int
+    high: int
+    basis: str
+
+    def to_dict(self) -> dict:
+        return {"low": self.low, "median": self.median, "high": self.high, "basis": self.basis}
+
+
+def predict_views(
+    *,
+    followers: int = 0,
+    avg_views: float = 0.0,
+    hook_score: float = 5.0,
+    duration_s: float = 30.0,
+    posts_last_30d: int = 0,
+) -> ViewsForecast:
+    """Rough first-week views range for a short. A heuristic, not a promise.
+
+    Platforms do not publish their ranking formulas and a single video can
+    break out or flop for reasons no model sees. This estimates an order of
+    magnitude from the account's own history: recent average views matter
+    most, then audience size, hook strength, length and posting consistency.
+    """
+    if avg_views > 0:
+        base = avg_views
+        basis = f"based on your recent average of {avg_views:.0f} views/video"
+    elif followers > 0:
+        base = max(50.0, followers * 0.15)
+        basis = f"based on {followers} followers (no view history given)"
+    else:
+        base = 100.0
+        basis = "new account with no history: cold-start baseline"
+
+    hook = max(0.0, min(10.0, hook_score))
+    hook_factor = 0.5 + hook / 10.0            # 0.5x (weak hook) .. 1.5x (strong)
+    if duration_s <= 15:
+        length_factor = 1.15                   # very short loops replay well
+    elif duration_s <= 45:
+        length_factor = 1.0
+    elif duration_s <= 90:
+        length_factor = 0.85
+    else:
+        length_factor = 0.65                   # long shorts complete less often
+    consistency = 1.0 + min(posts_last_30d, 30) / 100.0   # up to +30%
+
+    median = base * hook_factor * length_factor * consistency
+    return ViewsForecast(
+        low=max(1, round(median * 0.3)),
+        median=max(1, round(median)),
+        high=max(1, round(median * 4)),
+        basis=basis + "; heuristic range, not a guarantee",
+    )

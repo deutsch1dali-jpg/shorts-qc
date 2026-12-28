@@ -43,3 +43,23 @@ def test_report_dict_shape():
     assert data["passed"] is True
     assert data["width"] == 720
     assert {c["name"] for c in data["checks"]} >= {"vertical", "duration", "fps"}
+
+
+from shorts_qc.core import predict_views
+
+
+def test_forecast_uses_avg_views():
+    f = predict_views(followers=10, avg_views=1000, hook_score=5, duration_s=30)
+    assert f.low < f.median < f.high
+    assert 800 <= f.median <= 1300
+
+
+def test_stronger_hook_predicts_more():
+    weak = predict_views(avg_views=500, hook_score=1)
+    strong = predict_views(avg_views=500, hook_score=10)
+    assert strong.median > weak.median
+
+
+def test_new_account_still_gets_range():
+    f = predict_views()
+    assert f.low >= 1 and f.high > f.median

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shorts-qc"
+version = "0.1.0"
+description = "Quality checks for vertical short-form videos before publishing to TikTok, Reels and YouTube Shorts"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Mohamed Aidi" }]
+keywords = ["video", "ffmpeg", "tiktok", "youtube-shorts", "quality-control"]
+
+[project.scripts]
+shorts-qc = "shorts_qc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
